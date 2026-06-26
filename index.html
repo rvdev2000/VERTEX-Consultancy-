@@ -768,18 +768,19 @@ footer{background:var(--bg2);border-top:1px solid var(--glb);padding:4rem 5vw 2.
       </div>
     </div>
     <div>
-      <div class="cform">
-        <div class="crow"><div class="fg"><label>First Name</label><input type="text" placeholder="John"></div><div class="fg"><label>Last Name</label><input type="text" placeholder="Smith"></div></div>
-        <div class="fg"><label>Company / Firm</label><input type="text" placeholder="Your firm or company name"></div>
-        <div class="fg"><label>Email Address</label><input type="email" placeholder="john@yourfirm.com"></div>
-        <div class="fg"><label>Phone (Optional)</label><input type="tel" placeholder="+1 (555) 000-0000"></div>
-        <div class="fg"><label>Service Required</label><select><option value="">Select a service</option><option>Steel Detailing</option><option>Connection Design</option><option>Both — Detailing &amp; Connection Design</option><option>3D BIM Modeling</option><option>Erection Drawings</option></select></div>
-        <div class="fg"><label>Project Scope</label><textarea placeholder="Building type, steel tonnage estimate, US state/location, timeline, and any special requirements..."></textarea></div>
+      <form class="cform" action="https://submit.w3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="4df44828-2bb5-48e3-a692-6b4e58412c37">
+        <div class="crow"><div class="fg"><label>First Name</label><input type="text" name="first_name" placeholder="John" required></div><div class="fg"><label>Last Name</label><input type="text" name="last_name" placeholder="Smith" required></div></div>
+        <div class="fg"><label>Company / Firm</label><input type="text" name="company" placeholder="Your firm or company name"></div>
+        <div class="fg"><label>Email Address</label><input type="email" name="email" placeholder="john@yourfirm.com" required></div>
+        <div class="fg"><label>Phone (Optional)</label><input type="tel" name="phone" placeholder="+1 (555) 000-0000"></div>
+        <div class="fg"><label>Service Required</label><select name="service"><option value="">Select a service</option><option>Steel Detailing</option><option>Connection Design</option><option>Both — Detailing &amp; Connection Design</option><option>3D BIM Modeling</option><option>Erection Drawings</option></select></div>
+        <div class="fg"><label>Project Scope</label><textarea name="message" placeholder="Building type, steel tonnage estimate, US state/location, timeline, and any special requirements..." required></textarea></div>
         <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
-          <button class="btn csub" id="csub">Send Inquiry &nbsp;→</button>
+          <button class="btn csub" id="csub" type="submit">Send Inquiry &nbsp;→</button>
           <span class="form-note">We respond within 1 business day</span>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 </section>
