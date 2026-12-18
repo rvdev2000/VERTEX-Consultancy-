@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="364x364" href="logo.png"/>
 <link rel="icon" href="favicon.ico" sizes="48x48"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ws9ixLoDpSLXV1bIsNj0V5Uz83XU/pePtH6mNt0rL7U=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://kj4iyxw2ye.execute-api.us-east-1.amazonaws.com https://vertex-intake-3c2fb1f2.s3.amazonaws.com https://vertex-intake-3c2fb1f2.s3.us-east-1.amazonaws.com https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EAyM8a+uhgvm3aXb/Ikp9XndpXKoyLUh6O0HR9kKm2g=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://kj4iyxw2ye.execute-api.us-east-1.amazonaws.com https://vertex-intake-3c2fb1f2.s3.amazonaws.com https://vertex-intake-3c2fb1f2.s3.us-east-1.amazonaws.com https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta property="og:locale" content="en_US"/>
 <meta property="og:title" content="Vertex Consultancy | Steel Detailing & Connection Design"/>
@@ -2300,13 +2300,16 @@ document.querySelectorAll('.btn').forEach(btn=>{
     H.pm=prod*0.06+(on('cnc')&&lod>=400?Math.max(4,ton*0.03):0);
     const tot=Object.values(H).reduce((a,b)=>a+b,0);
 
-    /* calendar: production + approval cycle + back-check */
-    const prodTyp=tot/(3*40)*1.15;
-    const prodVx=Math.max(0.6,prodTyp*0.5);
-    const appr=model3d?1:2;
-    const back=Math.max(0.4,prodVx*0.15);
-    const typWk=prodTyp+appr+prodTyp*0.15;
+    /* calendar: crew sized to the job, 34 productive hrs per detailer-week */
+    const PH=34;
+    const crew=Math.min(22,Math.max(2,Math.round(Math.sqrt(tot)/2.9)));
+    const prodVx=tot/(crew*PH);
+    const appr=[1,1.4,2][cx]*(model3d?1:1.2);
+    const back=Math.max(0.2,prodVx*0.12);
     const vxWk=prodVx+appr+back;
+    const crewT=Math.min(6,Math.max(2,Math.round(Math.sqrt(tot)/8)));
+    const prodTyp=tot/(crewT*PH)*1.15;
+    const typWk=Math.max(vxWk+1,prodTyp+appr*1.5+prodTyp*0.15);
 
     const D=[];
     if(lod>=400&&on('struct')) D.push([asmDw,'assembly shop drawings'],[prtDw,'single-part drawings']);
@@ -2320,7 +2323,7 @@ document.querySelectorAll('.btn').forEach(btn=>{
     if(lod===500) D.push([1,'as-built record model']);
     D.push([seq,seq>1?'release sequences':'release sequence']);
 
-    return {lod,geoUsed:null,ton,spread:[lo,hi],pcs,conns,H,tot,typWk,vxWk,prodVx,appr,seq,D,V,copt,aess,fin,sfrs,sdc,notes,model3d,area,areaSrc,memL};
+    return {lod,geoUsed:null,ton,spread:[lo,hi],pcs,conns,H,tot,typWk,vxWk,prodVx,appr,crew,crewT,seq,D,V,copt,aess,fin,sfrs,sdc,notes,model3d,area,areaSrc,memL};
   }
 
   /* ---- 3D stick model from plan geometry ---- */
@@ -2454,9 +2457,10 @@ document.querySelectorAll('.btn').forEach(btn=>{
     document.querySelectorAll('#eoRes .met-u')[2].textContent=E.lod>=400?'Weeks to Fab Release':'Weeks to Model Delivery';
     countTo($('mHrs'),rH(E.tot),'<small>hrs</small>',1300);
     $('mHrsR').textContent=`Range ${fmt(rH(E.tot*E.spread[0]))} to ${fmt(rH(E.tot*E.spread[1]))} hrs, ${(E.tot/E.ton).toFixed(1)} hrs/ton`;
-    const vw=Math.max(1,Math.round(E.vxWk)),tw=Math.max(vw+1,Math.round(E.typWk));
-    countTo($('mWk'),vw,'<small>wks</small>',1000);
-    $('mWkR').textContent=`vs about ${tw} weeks with a typical detailer`;
+    const vd=Math.ceil(E.vxWk*5),td=Math.ceil(E.typWk*5),vw=(vd/5).toFixed(1),tw=(td/5).toFixed(1);
+    const addWd=n=>{const d=new Date();let k=0;while(k<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)k++;}return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+    $('mWk').innerHTML=vw+'<small>wks</small>';
+    $('mWkR').textContent=`${vd} working days with ${[8,11,18].includes(E.crew)?'an':'a'} ${E.crew}-person team, release by ${addWd(vd)} if started today. A typical ${E.crewT}-person shop: ${tw} wks (${td} days).`;
     $('dlv').innerHTML=E.D.map(d=>`<div class="dv"><b>${fmt(d[0])}</b><span>${d[1]}</span></div>`).join('');
     $('seqTxt').textContent=E.seq>1?`${E.seq} sequences of about ${rTon(E.ton/E.seq)} tons`:'';
     const keys=Object.keys(E.H).filter(k=>E.H[k]>0).sort((a,b)=>E.H[b]-E.H[a]);
@@ -2479,8 +2483,8 @@ document.querySelectorAll('.btn').forEach(btn=>{
       ['Back-check &amp; fab release',f(p+a),1]
     ];
     $('gantt').innerHTML=ph.map(x=>`<div class="gr"><span>${x[0]}</span><div class="gt"><div class="gb${x[3]?' '+x[3]:''}" style="left:${x[1]*100}%;width:${Math.max(1.5,(x[2]-x[1])*100)}%"></div></div></div>`).join('');
-    const Wr=Math.max(1,Math.round(W));
-    $('ganttWk').textContent=Wr+(Wr===1?' week':' weeks');
+    const Wr=Math.max(1,Math.ceil(W));
+    $('ganttWk').textContent=vw+' weeks ('+vd+' working days)';
     const step=Math.max(1,Math.ceil(Wr/6)),tk=[];for(let w=0;w<=Wr;w+=step)tk.push(w);if(tk[tk.length-1]!==Wr)tk.push(Wr);
     $('gscale').innerHTML=tk.map(w=>`<span style="left:${w/Wr*100}%">W${w}</span>`).join('');
     const plain=s=>s.replace(/&amp;/g,'&');
